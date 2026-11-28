@@ -91,17 +91,11 @@ class Enemies {
 
 
   //This draws the enemy on the screen.
-  //For now, the enemy is just a red circle but that can be changed once we have an image.
   void display() {
     if (img != null) {
       imageMode(CENTER);
       image(img, x, y, w, h);
-    } else {
-      //Fallback red circle if no image is assigned
-      fill(255, 70, 70);
-      noStroke();
-      ellipse(x, y, w, h);
-    }
+    } 
   }
 
   // Enemies scroll with the world
