@@ -8,7 +8,7 @@ class PlatformManager {
   float topY;           // y of the highest platform generated so far
   float scrolled = 0;   // total distance scrolled (use for score)
   boolean lastWasTemp = false;
-  boolean endless = false;  
+  boolean endless = false;
 
   FinalPlatform finalPlatform = null;
   boolean finalSpawned = false;
@@ -30,15 +30,12 @@ class PlatformManager {
   // Keep adding platforms until there are some above the top of the screen
   void generate() {
     if (finalSpawned) return;
-    
     // Difficulty goes increase over the first 5000 points in endless mode
     float diff = endless ? constrain(scrolled / 10.0 / 5000.0, 0, 1) : 0;
     float curMin = lerp(minGap, 130, diff);       // gaps grow
     float curMax = lerp(maxGap, 280, diff);
     float curW = lerp(padW, 100, diff);           // pads shrink
-    float tempLimit = lerp(0.40, 0.60, diff);     // more temporary pads    
-    
-    
+    float tempLimit = lerp(0.40, 0.60, diff);     // more temporary pads 
     while (topY > -100) {
       topY -= random(curMin, curMax);
       float px = random(curW/2, width - curW/2);
@@ -78,7 +75,6 @@ class PlatformManager {
       if (p.landedOn(frog.x, frog.previousY, frog.y, frog.w, frog.h)) {
         frog.land(p.top() - frog.h/4);
         p.onLand(frog);                // bouncy launches, temporary starts fading
-
         if (p instanceof BouncyPlatform) {
           jump.play();
         } else if (p instanceof TemporaryPlatform) {
