@@ -214,6 +214,14 @@ void playGame() {
   for (Enemies e : enemies) {
     e.update();
     e.display();
+    // Check if the frog touches an enemy
+    if (e.collidesWith(frog)) {
+      if (gameState == 2) {
+        highScore = max(highScore, int(platforms.scrolled / 10));
+      }
+      state(3);
+      return;
+    }
   }
 
   // Score
@@ -268,8 +276,8 @@ void spawnRandomEnemy() {
     birdImages[int(random(birdImages.length))];
 
   //Bird dimensions
-  float enemyW = 350;
-  float enemyH = 350;
+  float enemyW = 45;
+  float enemyH = 45;
 
   //Spawn above the screen
   float y = -200;
