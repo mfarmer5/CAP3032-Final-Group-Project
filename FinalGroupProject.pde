@@ -6,6 +6,7 @@ SoundFile menuMusic, win, lose, jump, gameplayMusic, forestSounds, rumble, landi
 // Buttons
 Button normal;
 Button endless;
+Button returnMenu;
 
 // Platforms (for debugging)
 Platform p1;
@@ -65,6 +66,7 @@ void setup() {
   // Initialize buttons (def. w,h is 200,50. def. textSize is 20)
   normal = new Button(width/2, height/2 + 100, 300, 50, "Normal Mode", 30, color(#659B5E));
   endless = new Button(width/2, height/2 + 170, 280, 50, "Endless Mode", 28, color(#659B5E));
+  returnMenu = new Button(width/2, height/2 + 100, 300, 50, "Return to Menu", 30, color(#659B5E));
 
   // Platform setup
   platforms = new PlatformManager();
@@ -107,7 +109,12 @@ void draw() {
   switch(gameState) {
   case 0:
     background(#B8DDE5);
-
+    // Game title
+    fill(#659B5E);
+    textAlign(CENTER, CENTER);
+    textSize(40);
+    text("Leap of Faith", width/2, 200);
+    
     // buttons
     normal.update();
     normal.display();
@@ -123,23 +130,39 @@ void draw() {
     break;
   case 3:
     background(#B8DDE5);
-    fill(0);
+    // Title
+    fill(#659B5E);
     textAlign(CENTER, CENTER);
-    textSize(40);
-    text("Game Over", width/2, height/2 - 40);
-    textSize(24);
-    text("Score: " + int(platforms.scrolled / 10), width/2, height/2 + 10);
-    text("Click to return to menu", width/2, height/2 + 60);
+    textSize(55);
+    text("Game Over", width/2, 180);
+    // Subtitle
+    fill(0);
+    textSize(22);
+    text("Ribbit! Try again!", width/2, 250);
+    // Score
+    textSize(25);
+    text("Score: " + int(platforms.scrolled / 10),
+         width/2, 340);
+    // Return button
+    returnMenu.display();
     break;
   case 4:
     background(#B8DDE5);
-    fill(0);
+    // Title
+    fill(#659B5E);
     textAlign(CENTER, CENTER);
-    textSize(40);
-    text("You Win!", width/2, height/2 - 40);
-    textSize(24);
-    text("Score: " + int(platforms.scrolled / 10), width/2, height/2 + 10);
-    text("Click to return to menu", width/2, height/2 + 60);
+    textSize(55);
+    text("You Win!", width/2, 180);
+    // Subtitle
+    fill(0);
+    textSize(22);
+    text("You saved the tadpoles!", width/2, 250);
+    // Score
+    textSize(25);
+    text("Score: " + int(platforms.scrolled / 10),
+         width/2, 340);
+    // Return button
+    returnMenu.display();
     break;
   }
 }
