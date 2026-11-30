@@ -42,7 +42,7 @@ void setup() {
   // Load custom font
   pixelFont = createFont("zx_spectrum-7.ttf", 64);
   textFont(pixelFont);
-  
+
   //Loads images and music
   frog2 = loadImage("frog2.png");
   redBird = loadImage("bird enemies (red).png");
@@ -55,14 +55,14 @@ void setup() {
 
   menuMusic = new SoundFile(this, "menuMusic.mp3"); //Main menu music for when the game first opens
   win = new SoundFile(this, "win.mp3"); //music for when the user wins
-  lose = new SoundFile(this, "lose.mp3"); //when the user falls this sound appears 
+  lose = new SoundFile(this, "lose.mp3"); //when the user falls this sound appears
   jump = new SoundFile(this, "jump.mp3"); //jump sound for the bouncy lily pads
   rumble = new SoundFile(this, "ripple.mp3"); //For temporary platform
   landing = new SoundFile(this, "landing.mp3");//For normal lily pads
   gameplayMusic = new SoundFile(this, "gameplayMusic.mp3"); //background music for when the the user is playing in either endless or story mode
   forestSounds = new SoundFile(this, "forestSounds.mp3"); //if possible play these two sounds at the same time
   button = new SoundFile(this, "button.mp3");//for buttons on the main menu
-  
+
   // Initialize buttons (def. w,h is 200,50. def. textSize is 20)
   normal = new Button(width/2, height/2 + 100, 300, 50, "Normal Mode", 30, color(#659B5E));
   endless = new Button(width/2, height/2 + 170, 280, 50, "Endless Mode", 28, color(#659B5E));
@@ -70,11 +70,11 @@ void setup() {
 
   // Platform setup
   platforms = new PlatformManager();
-  
+
   // Initialize enemies list
   enemies = new ArrayList<Enemies>();
-  
-  state(0); 
+
+  state(0);
 }
 
 void state(int newState) {
@@ -100,12 +100,12 @@ void state(int newState) {
 
 
 void draw() {
-  
+
   if (rumbleStopTime > 0 && millis() > rumbleStopTime) {
     rumble.stop();
-    rumbleStopTime = 0;  
+    rumbleStopTime = 0;
   }
-  
+
   switch(gameState) {
   case 0:
     background(#B8DDE5);
@@ -114,7 +114,7 @@ void draw() {
     textAlign(CENTER, CENTER);
     textSize(40);
     text("Leap of Faith", width/2, 200);
-    
+
     // buttons
     normal.update();
     normal.display();
@@ -125,7 +125,7 @@ void draw() {
     break;
 
   case 1:
-  case 2: 
+  case 2:
     playGame();
     break;
   case 3:
@@ -142,7 +142,7 @@ void draw() {
     // Score
     textSize(25);
     text("Score: " + int(platforms.scrolled / 10),
-         width/2, 340);
+      width/2, 340);
     // Return button
     returnMenu.display();
     break;
@@ -160,7 +160,7 @@ void draw() {
     // Score
     textSize(25);
     text("Score: " + int(platforms.scrolled / 10),
-         width/2, 340);
+      width/2, 340);
     // Return button
     returnMenu.display();
     break;
@@ -173,8 +173,7 @@ void mousePressed() {
     if (normal.mouseOver()) {
       button.play();
       startGame(false);
-    }
-    else if (endless.mouseOver()) {
+    } else if (endless.mouseOver()) {
       button.play();
       startGame(true);
     }
@@ -182,7 +181,7 @@ void mousePressed() {
   case 1:
   case 2:
     frog.startAim();
-    break; 
+    break;
   case 3:
   case 4:
     state(0);
@@ -200,10 +199,10 @@ void mouseReleased() {
 void startGame(boolean endlessMode) {
   platforms.endless = endlessMode;
   platforms.reset();
-  
+
   // Reset enemy spawning
   nextEnemySpawn = 500;
-  
+
   Platform start = platforms.platforms.get(0);
   frog = new Frog(start.x, 0, frog2);
   frog.y = start.top() - frog.h/4;
@@ -223,7 +222,7 @@ void playGame() {
   frog.update();
   platforms.checkLanding(frog);
   platforms.scroll(frog, enemies);
-  
+
   // Spawn random enemies as the frog climbs
   if (platforms.scrolled >= nextEnemySpawn) {
     spawnRandomEnemy();
@@ -238,12 +237,14 @@ void playGame() {
     e.update();
     e.display();
     // Check if the frog touches an enemy
-    if (e.collidesWith(frog)) {
-      if (gameState == 2) {
-        highScore = max(highScore, int(platforms.scrolled / 10));
+    if (!frog.invulnerable() && e.collidesWith(frog)) {
+      if (!frog.tryRescue(platforms.platforms)) {
+        if (gameState == 2) {
+          highScore = max(highScore, int(platforms.scrolled / 10));
+        }
+        state(3);
+        return;
       }
-      state(3);
-      return;
     }
   }
 
@@ -271,9 +272,12 @@ void playGame() {
   }
 
   // Fell off the bottom of the screen
-  if (frog.y - frog.h/2 > height) {
-    if (gameState == 2) highScore = max(highScore, score);
-    state(3);
+  if (!frog.rescuing && frog.y - frog.h/2 > height) {
+    // First fall: bounce the frog to the nearest platform. Second fall: game over.
+    if (!frog.tryRescue(platforms.platforms)) {
+      if (gameState == 2) highScore = max(highScore, score);
+      state(3);
+    }
   }
 }
 
@@ -284,7 +288,7 @@ void spawnRandomEnemy() {
   float x = random(60, width - 60);
   //Random movement speed
   float speed = random(1.5, 3.5);
-  
+
   //all enemies move horizontallly
   boolean horizontal = true;
 
@@ -293,7 +297,7 @@ void spawnRandomEnemy() {
     darkPurpleBird,
     redBird,
   };
-  
+
   //Randomly select a bird
   PImage enemyImage =
     birdImages[int(random(birdImages.length))];
@@ -316,5 +320,5 @@ void spawnRandomEnemy() {
     minPos, maxPos,
     horizontal,
     enemyImage
-  ));
+    ));
 }

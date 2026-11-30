@@ -24,6 +24,11 @@ class Frog {
   float dragStartX, dragStartY;
   Platform standingOn = null;
 
+  // Second-chance (rescue) system
+  boolean saveUsed = false;     // the frog can only be saved once
+  boolean rescuing = false;     // true while being bounced toward a platform
+  int invulnFrames = 0;         // brief immunity so the frog isn't re-hit instantly
+
   // Image
   PImage frogImage;
 
@@ -36,16 +41,12 @@ class Frog {
   // Apply gravity and update position
   void update() {
     previousY = y;
+    if (!rescuing && invulnFrames > 0) invulnFrames--;
 
     // Platform vanished under the frog? Start falling.
     if (standingOn != null && !standingOn.active) {
       standingOn = null;
       onGround = false;
-      
-      if (!canAirJump) {
-        //aiming = false;
-        //canAirJump = true;
-      }
     }
 
     if (onGround) {
@@ -69,12 +70,68 @@ class Frog {
 
   // Display frog
   void display() {
+    pushStyle();
+
     imageMode(CENTER);
+    if (saveUsed) tint(255, 130); //draw the frog lighter if save is used
     image(frogImage, x, y, w, h);
+
+    popStyle();
   }
+
+  // True while the frog can't be hurt (during a rescue and shortly after it)
+  boolean invulnerable() {
+    return rescuing || invulnFrames > 0;
+  }
+
+  // Tries to use the one-time save. Bounces the frog toward the nearest platform.
+  // Returns false if the save was already used or no platform is available.
+  boolean tryRescue(ArrayList<Platform> pads) {
+    if (saveUsed) return false;
+
+    // Find the nearest active platform that is on screen
+    // (temporary pads are only used if nothing else is available)
+    Platform best = null;
+    float bestDist = 0;
+    boolean bestIsTemp = true;
+    for (Platform p : pads) {
+      if (!p.active || p.y < 0 || p.y > height) continue;
+      boolean isTemp = p instanceof TemporaryPlatform;
+      float d = dist(x, y, p.x, p.top());
+      if (best == null || (bestIsTemp && !isTemp) || (isTemp == bestIsTemp && d < bestDist)) {
+        best = p;
+        bestDist = d;
+        bestIsTemp = isTemp;
+      }
+    }
+    if (best == null) return false;
+
+    // Work out a launch velocity that arcs onto the platform, coming down onto it.
+    // The arc peaks 80px above the higher of the frog and the target.
+    float targetX = best.x;
+    float targetY = best.top() - h/2;           // frog center when its feet touch the pad
+    float apexY = min(y, targetY) - 80;
+    float rise = y - apexY;
+    float fall = targetY - apexY;
+    float tUp = sqrt(2 * rise / gravity);
+    float tDown = sqrt(2 * fall / gravity);
+
+    velocityY = -sqrt(2 * gravity * rise);
+    velocityX = (targetX - x) / (tUp + tDown);
+
+    saveUsed = true;
+    rescuing = true;
+    onGround = false;
+    aiming = false;
+    canAirJump = false;
+    standingOn = null;
+    return true;
+  }
+
+
   // Call from mousePressed()
   void startAim() {
-    if (canJump && (onGround || canAirJump)) {
+    if (canJump && !rescuing && (onGround || canAirJump)) {
       aiming = true;
       dragStartX = mouseX;
       dragStartY = mouseY;
@@ -119,6 +176,10 @@ class Frog {
     velocityY = 0;
     onGround = true;
     canAirJump = false;
+    if (rescuing) {
+      rescuing = false;
+      invulnFrames = 60;   // 1 second of immunity after being saved
+    }
   }
 
   // Draws the drag line and a dotted trajectory preview (call before display())
