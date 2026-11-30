@@ -3,8 +3,8 @@ class PlatformManager {
 
   float padW = 150;
   float padH = 40;
-  float minGap = 90;    // min vertical distance between platforms
-  float maxGap = 200;   // max vertical distance (max jump height is ~500px, so this is safe)
+  float minGap = 150;    // min vertical distance between platforms
+  float maxGap = 250;   // max vertical distance (max jump height is ~500px, so this is safe)
   float topY;           // y of the highest platform generated so far
   float scrolled = 0;   // total distance scrolled (use for score)
   boolean lastWasTemp = false;
@@ -12,7 +12,7 @@ class PlatformManager {
 
   FinalPlatform finalPlatform = null;
   boolean finalSpawned = false;
-  int finalScore = 1000; // score needed to spawn final platform
+  int finalScore = 500; // score needed to spawn final platform
 
     // Starts a fresh level with one platform near the bottom
     void reset() {
