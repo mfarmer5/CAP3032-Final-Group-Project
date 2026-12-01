@@ -145,12 +145,15 @@ class Frog {
     velocityY = -sqrt(2 * gravity * rise);
     velocityX = (targetX - x) / (tUp + tDown);
 
+    facingR = velocityX >= 0;
+    
     saveUsed = true;
     rescuing = true;
     onGround = false;
     aiming = false;
     canAirJump = false;
     standingOn = null;
+    startJumpAnimation();
     return true;
   }
 
@@ -185,6 +188,7 @@ class Frog {
       onGround = false;
       canAirJump = false;
       standingOn = null;
+      startJumpAnimation();
     }
   }
 
@@ -250,5 +254,11 @@ class Frog {
     velocityY = -power;
     onGround = false;
     canAirJump = true;
+    startJumpAnimation();
   }
+  
+  void startJumpAnimation() {
+  currentAnimation = jumpAnimation;
+  currentAnimation.reset();
+}
 }

@@ -19,6 +19,11 @@ class FinalPlatform extends Platform {
   float eelDrawH = 200;
   float eelDrawYOffset = -12;
 
+  float tadpoleDrawW = 150;
+  float tadpoleDrawH = 100;
+  float tadpoleScale = 1.0;
+  float tadpoleYOffset = -30;   // lower num = higher on the screen
+
   // Kick animation (offsets are relative to the platform so the eel still scrolls with the world)
   boolean eelDefeated = false;
   float eelOffX = 0;
@@ -115,7 +120,7 @@ class FinalPlatform extends Platform {
 
   @Override
     void update() {
-    if (!eelDefeated){
+    if (!eelDefeated) {
       eelAnimation.update();
       eelSwimDist+=eelSwimSpeed;
       return;
@@ -139,35 +144,38 @@ class FinalPlatform extends Platform {
     pushStyle();
     imageMode(CENTER);
 
-    float scaleX = eelDrawW / srcW;
-    float scaleY = eelDrawH / srcH;
+    float tScaleX = tadpoleDrawW  / srcW;
+    float tScaleY = tadpoleDrawH  / srcH;
     float imgCenterX = x;
     float imgCenterY = y + eelDrawYOffset;
+    float tadpoleCenterY = y + tadpoleYOffset;
 
     // tadpoles: stay on the platform, and hop up and down once the eel is gone
     float ramp = eelDefeated ? constrain(hopTimer / hopRampFrames, 0, 1) : 0;
     for (tadpole e : tadpoleList) {
-      float ex = imgCenterX - eelDrawW / 2 + e.cx * scaleX;
-      float ey = imgCenterY - eelDrawH / 2 + e.cy * scaleY;
+      float ex = imgCenterX - tadpoleDrawW  / 2 + e.cx * tScaleX;
+      float ey = tadpoleCenterY - tadpoleDrawH  / 2 + e.cy * tScaleY;
 
       // abs(sin) makes a bouncing motion: up, down, touch the ground, up again
       float hop = abs(sin(hopTimer * e.hopSpeed + e.phase)) * e.hopHeight * ramp;
 
-      image(e.img, ex, ey - hop, e.img.width * scaleX, e.img.height * scaleY);
+      image(e.img, ex, ey - hop,
+        e.img.width * tScaleX * tadpoleScale,
+        e.img.height * tScaleY * tadpoleScale);
     }
-    if (!eelDefeated){
+    if (!eelDefeated) {
       float swimY=sin(eelSwimDist)*eelSwimCount;
-      eelAnimation.display(imgCenterX,imgCenterY+swimY,eelDrawW,eelDrawH);
+      eelAnimation.display(imgCenterX, imgCenterY+swimY, eelDrawW, eelDrawH);
     }
-    if(y+eelOffY<height+200){
+    if (y+eelOffY<height+200) {
       pushMatrix();
-      translate(imgCenterX+eelOffX,imgCenterY+eelOffY);
+      translate(imgCenterX+eelOffX, imgCenterY+eelOffY);
       rotate(eelAngle);
-      if(!eelDefeated){
+      if (!eelDefeated) {
         float swimY=sin(eelSwimDist)*eelSwimCount;
-        eelAnimation.display(0,swimY,eelDrawW,eelDrawH);
-      }else{
-        eelAnimation.display(0,0,eelDrawW,eelDrawH);
+        eelAnimation.display(0, swimY, eelDrawW, eelDrawH);
+      } else {
+        eelAnimation.display(0, 0, eelDrawW, eelDrawH);
       }
       popMatrix();
     }

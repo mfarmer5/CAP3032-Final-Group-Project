@@ -5,6 +5,9 @@
 PShape normalPad;
 PShape bouncyPad;
 PShape temporaryPad;
+
+PImage padCache;
+PShape cachedFrom;
 class Platform {
   float x, y, w, h;
   color padColor;
@@ -37,7 +40,7 @@ class Platform {
     // Check if frog crosses the platform from above
     boolean crossedTop = previousBottom <= top() &&
       currentBottom >= top();
-      
+
     // Tweak landing range for accurate collision
     float frogHitbox = frogW * 0.7;
     float padHitbox = w * 0.9;
@@ -52,18 +55,26 @@ class Platform {
   void display(color bgColor, PShape padImage) {
     if (!active || padImage == null) return;
 
+    if (padCache == null || cachedFrom != padImage) {
+      int size = int(w * 2);
+      PGraphics pg = createGraphics(size, size);
+      pg.beginDraw();
+      pg.clear();
+      pg.shape(padImage, 0, 0, size, size);
+      pg.endDraw();
+      padCache = pg.get();
+      cachedFrom = padImage;
+    }
+
+
     pushStyle();
-  
-    shapeMode(CENTER);
+
+    imageMode(CENTER);
     tint(255, opacity);
-    shape(padImage, x, y, w, w);
-  
+    image(padCache, x, y, w, w);
     // Lily pad image sizing
     //float displayW = w * 0.98;
     //float displayH = h * 1.0;
-  
-
-  
     popStyle();
   }
 

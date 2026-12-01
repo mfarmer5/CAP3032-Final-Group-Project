@@ -21,6 +21,7 @@ class TemporaryPlatform extends Platform {
 
   @Override
   void update() {
+    println(opacity);
     if (!withering || !active)
       return;
 

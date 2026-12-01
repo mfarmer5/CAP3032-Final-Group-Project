@@ -15,13 +15,6 @@ class BouncyPlatform extends Platform {
 
   @Override
   void onLand(Frog frog) {
-    // Launch frog upward
-    frog.velocityY = -bounceSpeed;
-
-    // Frog is no longer standing on the platform
-    frog.onGround = false;
-
-    // Grant an extra midair jump
-    frog.canAirJump = true;
+    frog.bounce(bounceSpeed);
   }
 }
