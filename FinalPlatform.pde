@@ -7,12 +7,16 @@ class FinalPlatform extends Platform {
   //   eelBody = everything except the tadpoles (this gets kicked away)
   //   tadpoleList = each brown tadpole as its own separate image
   PImage eelBody;
+  Animation eelAnimation;
+  float eelSwimDist=0;//to allow the eel to move on the final platform
+  float eelSwimSpeed=0.04;
+  float eelSwimCount=5;
   ArrayList<tadpole> tadpoleList = new ArrayList<tadpole>();
   int srcW = 1, srcH = 1;   // size of the original eel image
 
   // Where/how big the eel image is drawn (relative to the platform)
-  float eelDrawW = 150;
-  float eelDrawH = 100;
+  float eelDrawW = 200;
+  float eelDrawH = 200;
   float eelDrawYOffset = -12;
 
   // Kick animation (offsets are relative to the platform so the eel still scrolls with the world)
@@ -32,6 +36,7 @@ class FinalPlatform extends Platform {
   FinalPlatform(float _x, float _y, float _w, float _h) {
     super(_x, _y, _w, _h, color(#659B5E));
     splitEel(loadImage("eel.png"));
+    eelAnimation=eelSwim;
   }
 
   // Brown pixel check: red > green > blue (the eel is blue/purple/white/pink)
@@ -110,7 +115,11 @@ class FinalPlatform extends Platform {
 
   @Override
     void update() {
-    if (!eelDefeated) return;
+    if (!eelDefeated){
+      eelAnimation.update();
+      eelSwimDist+=eelSwimSpeed;
+      return;
+    }
     // Eel flies away and falls toward the bottom of the screen
     eelVY += eelGravity;
     eelOffX += eelVX;
@@ -122,7 +131,7 @@ class FinalPlatform extends Platform {
   }
 
   @Override
-    void display(color bgColor, PImage padImage) {
+    void display(color bgColor, PShape padImage) {
     // Draw the final lily pad
     super.display(bgColor, padImage);
 
@@ -146,15 +155,31 @@ class FinalPlatform extends Platform {
 
       image(e.img, ex, ey - hop, e.img.width * scaleX, e.img.height * scaleY);
     }
-
-    // Eel body (kicked away once the frog lands). Skip drawing once it is far off screen.
-    if (eelBody != null && y + eelOffY < height + 200) {
+    if (!eelDefeated){
+      float swimY=sin(eelSwimDist)*eelSwimCount;
+      eelAnimation.display(imgCenterX,imgCenterY+swimY,eelDrawW,eelDrawH);
+    }
+    if(y+eelOffY<height+200){
       pushMatrix();
-      translate(imgCenterX + eelOffX, imgCenterY + eelOffY);
+      translate(imgCenterX+eelOffX,imgCenterY+eelOffY);
       rotate(eelAngle);
-      image(eelBody, 0, 0, eelDrawW, eelDrawH);
+      if(!eelDefeated){
+        float swimY=sin(eelSwimDist)*eelSwimCount;
+        eelAnimation.display(0,swimY,eelDrawW,eelDrawH);
+      }else{
+        eelAnimation.display(0,0,eelDrawW,eelDrawH);
+      }
       popMatrix();
     }
+
+    // Eel body (kicked away once the frog lands). Skip drawing once it is far off screen.
+    //if (eelBody != null && y + eelOffY < height + 200) {
+    //  pushMatrix();
+    //  translate(imgCenterX + eelOffX, imgCenterY + eelOffY);
+    //  rotate(eelAngle);
+    //  image(eelBody, 0, 0, eelDrawW, eelDrawH);
+    //  popMatrix();
+    //}
 
     popStyle();
   }

@@ -2,8 +2,8 @@ class Frog {
 
   // Position and dimensions
   float x, y;
-  float w = 55;
-  float h = 55;
+  float w = 65;
+  float h = 65;
 
   // Movement
   float previousY;
@@ -21,6 +21,7 @@ class Frog {
   boolean aiming = false;
   boolean canAirJump = false; // for bouncy platform
   boolean canJump = true;
+  boolean facingR=true;//for animation purposes
   float dragStartX, dragStartY;
   Platform standingOn = null;
 
@@ -31,11 +32,19 @@ class Frog {
 
   // Image
   PImage frogImage;
+  
+  Animation idleAnimation;
+  Animation jumpAnimation;
+  Animation currentAnimation;
 
   Frog(float startX, float startY, PImage img) {
     x = startX;
     y = startY;
     frogImage = img;
+    
+    idleAnimation=frogIdle;
+    jumpAnimation=frogJump;
+    currentAnimation=idleAnimation;
   }
 
   // Apply gravity and update position
@@ -52,8 +61,7 @@ class Frog {
     if (onGround) {
       velocityX = 0;
       velocityY = 0;
-      return;
-    }
+    }else{
 
     velocityY += gravity;
     x += velocityX;
@@ -67,15 +75,33 @@ class Frog {
       velocityX *= -1;
     }
   }
+  if (onGround){
+    if (currentAnimation !=idleAnimation){
+      currentAnimation=idleAnimation;
+      currentAnimation.reset();
+    }
+  }else{
+    if (currentAnimation!=jumpAnimation){
+      currentAnimation=jumpAnimation;
+      currentAnimation.reset();
+    }
+  }
+  currentAnimation.update();
+}
 
   // Display frog
   void display() {
     pushStyle();
-
+    pushMatrix();
     imageMode(CENTER);
     if (saveUsed) tint(255, 130); //draw the frog lighter if save is used
-    image(frogImage, x, y, w, h);
-
+    //image(frogImage, x, y, w, h);
+    translate(x,y);
+    if(!facingR){
+      scale(-1,1);
+    }
+    currentAnimation.display(0,0,w,h);
+    popMatrix();
     popStyle();
   }
 
@@ -150,6 +176,12 @@ class Frog {
     if (dragAmount >= minDrag && v[1] < 0) {
       velocityX = v[0];
       velocityY = v[1];
+      if (velocityX>0){
+        facingR=true;
+        
+      }else if(velocityX<0){
+        facingR=false;
+      }
       onGround = false;
       canAirJump = false;
       standingOn = null;

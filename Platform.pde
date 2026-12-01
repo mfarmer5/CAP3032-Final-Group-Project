@@ -1,8 +1,10 @@
-PImage normalPad;
-PImage bouncyPad;
-PImage temporaryPad;
+//PImage normalPad;
+//PImage bouncyPad;
+//PImage temporaryPad;
 
-
+PShape normalPad;
+PShape bouncyPad;
+PShape temporaryPad;
 class Platform {
   float x, y, w, h;
   color padColor;
@@ -47,19 +49,20 @@ class Platform {
     return crossedTop && overlapsX;
   }
 
-  void display(color bgColor, PImage padImage) {
+  void display(color bgColor, PShape padImage) {
     if (!active || padImage == null) return;
 
     pushStyle();
   
-    imageMode(CENTER);
+    shapeMode(CENTER);
     tint(255, opacity);
+    shape(padImage, x, y, w, w);
   
     // Lily pad image sizing
-    float displayW = w * 0.98;
-    float displayH = h * 1.0;
+    //float displayW = w * 0.98;
+    //float displayH = h * 1.0;
   
-    image(padImage, x, y, displayW, displayH);
+
   
     popStyle();
   }

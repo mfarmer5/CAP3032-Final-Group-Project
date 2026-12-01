@@ -26,6 +26,7 @@ class Enemies {
 
   //Stores the bird sprite for this enemy
   PImage img;
+  Animation flightAnimation;
   
   //The constructor creates a new enemy and assigns values to all of its variables.
   Enemies(float x, float y, float w, float h, float speed, float minPosition, float maxPosition, boolean horizontal, PImage img) {
@@ -53,6 +54,7 @@ class Enemies {
 
     //Make the enemy start by moving forward
     movingForward = true;
+    flightAnimation=crowFlight;
   }
 
   //It updates the enemy's position every frame.
@@ -87,15 +89,23 @@ class Enemies {
         movingForward = !movingForward;
       }
     }
+    flightAnimation.update();
   }
 
 
   //This draws the enemy on the screen. 
   void display() {
-    if (img != null) {
-      imageMode(CENTER);
-      image(img, x, y, w, h);
+    //if (img != null) {
+    //  imageMode(CENTER);
+    //  image(img, x, y, w, h);
+    
+    pushMatrix();
+    translate(x,y);
+    if(horizontal && !movingForward){
+      scale(-1,1);
     }
+    flightAnimation.display(0,0,w,h);
+    popMatrix();
   }
   // Enemies scroll with the world
   void scroll(float dy) {
@@ -120,4 +130,3 @@ class Enemies {
     return abs(frog.x - x) < (enemyHitboxW + frogHitboxW) / 2 && abs(frog.y - y) < (enemyHitboxH + frogHitboxH) / 2;
   }
 }
-

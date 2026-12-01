@@ -60,7 +60,7 @@ class PlatformManager {
 
   void display() {
     for (Platform p : platforms) {
-      PImage img = normalPad;
+      PShape img = normalPad;
       if (p instanceof BouncyPlatform) img = bouncyPad;
       else if (p instanceof TemporaryPlatform) img = temporaryPad;
       p.display(color(#B8DDE5), img);

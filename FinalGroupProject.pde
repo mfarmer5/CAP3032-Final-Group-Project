@@ -2,7 +2,7 @@ import processing.sound.*;
 
 PImage frog1, frog2, frog3, blueBird, darkPurpleBird, lightPurpleBird, pinkBird, redBird;
 SoundFile menuMusic, win, lose, jump, gameplayMusic, forestSounds, rumble, landing, button;
-
+PShape bgImage;
 // Buttons
 Button normal;
 Button endless;
@@ -24,6 +24,13 @@ Levels levelNormal, levelEndless;
 
 // Frog
 Frog frog;
+
+//animations declaration
+Animation frogIdle;
+Animation frogJump;
+Animation crowFlight;
+Animation eelSwim;
+
 
 // Custom Font
 PFont pixelFont;
@@ -49,9 +56,16 @@ void setup() {
   //blueBird = loadImage("bird enemies (blue).png");
   darkPurpleBird = loadImage("bird enemies (dark purple).png");
   //pinkBird = loadImage("bird enemies (pink).png");
-  normalPad = loadImage("normalPad.png");
-  bouncyPad = loadImage("bouncyPad.png");
-  temporaryPad = loadImage("temporaryPad.png");
+  
+  frogIdle=new Animation ("frog_idle","FI",8,9,true);
+  frogJump=new Animation ("frog_Jump","FJ",15,4,false);
+  crowFlight=new Animation("crow_flight","CF",9,5,true);
+  eelSwim=new Animation("eel_swim","ES",16,5,true);
+  
+  normalPad=loadShape("lily_pad/pad.svg");
+  bouncyPad=loadShape("lily_pad/bounce_lily.svg");
+  temporaryPad=loadShape("lily_pad/moss.svg");
+  bgImage=loadShape("bg.svg");
 
   menuMusic = new SoundFile(this, "menuMusic.mp3"); //Main menu music for when the game first opens
   win = new SoundFile(this, "win.mp3"); //music for when the user wins
@@ -75,6 +89,7 @@ void setup() {
   enemies = new ArrayList<Enemies>();
 
   state(0);
+  
 }
 
 void state(int newState) {
@@ -100,7 +115,7 @@ void state(int newState) {
 
 
 void draw() {
-
+  drawBG();
   if (rumbleStopTime > 0 && millis() > rumbleStopTime) {
     rumble.stop();
     rumbleStopTime = 0;
@@ -280,6 +295,13 @@ void playGame() {
     }
   }
 }
+void drawBG(){
+  if (bgImage==null){
+    return;
+    
+  }
+  shapeMode(CORNER);
+}
 
 
 // Creates enemies with randomized positions and movement
@@ -303,8 +325,8 @@ void spawnRandomEnemy() {
     birdImages[int(random(birdImages.length))];
 
   //Bird dimensions
-  float enemyW = 45;
-  float enemyH = 45;
+  float enemyW = 60;
+  float enemyH = 60;
 
   //Spawn above the screen
   float y = -200;
