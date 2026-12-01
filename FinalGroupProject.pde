@@ -30,6 +30,8 @@ Animation frogIdle;
 Animation frogJump;
 Animation crowFlight;
 Animation eelSwim;
+PShape startBG;
+PShape loopBG;
 
 
 // Custom Font
@@ -44,6 +46,7 @@ float nextEnemySpawn = 500;
 
 void setup() {
   size(500, 800);
+  noSmooth();
   frameRate(60);
 
   // Load custom font
@@ -65,7 +68,9 @@ void setup() {
   normalPad=loadShape("lily_pad/pad.svg");
   bouncyPad=loadShape("lily_pad/bounce_lily.svg");
   temporaryPad=loadShape("lily_pad/moss.svg");
-  bgImage=loadShape("bg.svg");
+  startBG =loadShape("bg.svg");
+  loopBG =loadShape("bg_loop.svg");
+  
 
   menuMusic = new SoundFile(this, "menuMusic.mp3"); //Main menu music for when the game first opens
   win = new SoundFile(this, "win.mp3"); //music for when the user wins
@@ -115,7 +120,7 @@ void state(int newState) {
 
 
 void draw() {
-  drawBG();
+  
   if (rumbleStopTime > 0 && millis() > rumbleStopTime) {
     rumble.stop();
     rumbleStopTime = 0;
@@ -129,7 +134,8 @@ void draw() {
     textAlign(CENTER, CENTER);
     textSize(40);
     text("Leap of Faith", width/2, 200);
-
+    frogIdle.update();
+    frogIdle.display(width/2,350,155,155);
     // buttons
     normal.update();
     normal.display();
@@ -232,7 +238,7 @@ void startGame(boolean endlessMode) {
 
 void playGame() {
   background(#B8DDE5);
-
+  drawBG(platforms.scrolled);
   platforms.update();
   frog.update();
   platforms.checkLanding(frog);
@@ -295,12 +301,15 @@ void playGame() {
     }
   }
 }
-void drawBG(){
-  if (bgImage==null){
-    return;
-    
-  }
+void drawBG(float scrollCount){
   shapeMode(CORNER);
+  float startH=800;
+  float loopH=800;
+  shape(startBG,0,scrollCount,width,startH);
+  for (int i=1; i<=20;i++){
+    float bgY=scrollCount-startH-((i-1)*loopH);
+    shape(loopBG,0,bgY,width,loopH);
+  }
 }
 
 
