@@ -4,6 +4,8 @@ class Frog {
   float x, y;
   float w = 65;
   float h = 65;
+  int jumpTimer=0;
+  float pauseVelocityX, pauseVelocityY;
 
   // Movement
   float previousY;
@@ -50,6 +52,16 @@ class Frog {
   // Apply gravity and update position
   void update() {
     previousY = y;
+    if (jumpTimer>0){
+      jumpTimer--;
+      if (jumpTimer==0){
+        velocityX=pauseVelocityX;
+        velocityY=pauseVelocityY;
+        onGround=false;
+      }
+      currentAnimation.update();
+      return;
+    }
     if (!rescuing && invulnFrames > 0) invulnFrames--;
 
     // Platform vanished under the frog? Start falling.
@@ -177,12 +189,15 @@ class Frog {
 
     // Only jump if dragged far enough and the launch is upward
     if (dragAmount >= minDrag && v[1] < 0) {
-      velocityX = v[0];
-      velocityY = v[1];
-      if (velocityX>0){
+      pauseVelocityX= v[0];
+      pauseVelocityY = v[1];
+      jumpTimer=14;
+      velocityX=0;
+      velocityY=0;
+      if (pauseVelocityX>0){
         facingR=true;
         
-      }else if(velocityX<0){
+      }else if(pauseVelocityX<0){
         facingR=false;
       }
       onGround = false;
