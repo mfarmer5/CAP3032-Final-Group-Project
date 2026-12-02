@@ -3,6 +3,7 @@ import processing.sound.*;
 PImage frog1, frog2, frog3, blueBird, darkPurpleBird, lightPurpleBird, pinkBird, redBird;
 SoundFile menuMusic, win, lose, jump, gameplayMusic, forestSounds, rumble, landing, button;
 PShape bgImage;
+PShape mmBG;
 // Buttons
 Button normal;
 Button endless;
@@ -70,7 +71,7 @@ void setup() {
   temporaryPad=loadShape("lily_pad/moss.svg");
   startBG =loadShape("bg.svg");
   loopBG =loadShape("bg_loop.svg");
-  
+  mmBG=loadShape("main_menu_bg.svg");
 
   menuMusic = new SoundFile(this, "menuMusic.mp3"); //Main menu music for when the game first opens
   win = new SoundFile(this, "win.mp3"); //music for when the user wins
@@ -129,8 +130,12 @@ void draw() {
   switch(gameState) {
   case 0:
     background(#B8DDE5);
+    pushStyle();
+    shapeMode(CORNER);
+    shape(mmBG,0,0,500,800);
+    popStyle();
     // Game title
-    fill(#659B5E);
+    fill(#FFFFFF);
     textAlign(CENTER, CENTER);
     textSize(40);
     text("Leap of Faith", width/2, 200);
